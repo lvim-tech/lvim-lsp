@@ -1,7 +1,7 @@
 -- lvim-lsp: :checkhealth lvim-lsp
 --
--- Checks the pieces the LSP UI LAYER needs: the lvim-ls engine it drives, lvim-utils for the
--- popup palette, the optional lvim-pkg (install prompt + declined list) and mason-registry
+-- Checks the pieces the LSP UI LAYER needs: the lvim-ls engine it drives, lvim-ui, lvim-utils,
+-- lvim-picker, the optional lvim-hud, lvim-pkg (install prompt + declined list) and mason-registry
 -- (info-window versions), the EFM binary, and whether setup() has run. The engine's own
 -- prerequisites are reported separately by :checkhealth lvim-ls.
 --
@@ -36,23 +36,24 @@ function M.check()
         h.error("lvim-utils not found — popups and the LvimLsp* highlights need it")
     end
 
-    -- The location / diagnostics peek renders through lvim-picker; without it every non-native peek is
-    -- unavailable. lvim-picker in turn routes the peek through lvim-utils.dock (a single stable
-    -- `lvim-picker:lsp-peek` entry) — report the dock too, since that governs the peek's stacking.
+    if pcall(require, "lvim-ui") then
+        h.ok("lvim-ui found (panels, menus and forms)")
+    else
+        h.error("lvim-ui not found — the menus, forms and info windows need it")
+    end
+
+    -- The location / diagnostics peek renders through lvim-picker, which routes it through
+    -- lvim-utils.dock (a single stable `lvim-picker:lsp-peek` entry).
     if pcall(require, "lvim-picker") then
         h.ok("lvim-picker found (renders the location / diagnostics peek)")
-        if pcall(require, "lvim-utils.dock") then
-            local peek = (require("lvim-lsp.state").config or {}).peek or {}
-            if peek.dock_stack ~= false then
-                h.ok("lvim-utils.dock found — the peek joins the shared dock stack (config.peek.dock_stack = true)")
-            else
-                h.info("lvim-utils.dock found, but config.peek.dock_stack = false — the peek opens standalone")
-            end
-        else
-            h.info("lvim-utils.dock not found — the peek opens un-docked (no <Leader>n/p/x/m cycling)")
-        end
+        local ok_state_cfg, lsp_state = pcall(require, "lvim-lsp.state")
+        local peek = ok_state_cfg and (lsp_state.config or {}).peek or {}
+        h.info(
+            peek.dock_stack ~= false and "the peek joins the shared dock stack (config.peek.dock_stack = true)"
+                or "config.peek.dock_stack = false — the peek opens standalone"
+        )
     else
-        h.warn("lvim-picker not found — the non-native location / diagnostics peek is unavailable")
+        h.error("lvim-picker not found — the location / diagnostics peek needs it")
     end
 
     -- ── optional dependencies ─────────────────────────────────────────────────
@@ -61,6 +62,12 @@ function M.check()
         h.ok("lvim-pkg found (install prompt + :LvimLsp declined)")
     else
         h.warn("lvim-pkg not found — the install prompt and :LvimLsp declined are unavailable")
+    end
+
+    if pcall(require, "lvim-hud.notify") then
+        h.ok("lvim-hud found (LSP progress notifications)")
+    else
+        h.info("lvim-hud not found — no LSP progress notifications through it")
     end
 
     if pcall(require, "mason-registry") then

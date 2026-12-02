@@ -26,7 +26,9 @@ delegated to lvim-pkg / lvim-installer — there are no third-party config files
 (mason-registry is read only when present, for tool versions in the info
 window).
 
-Requires lvim-ls (engine) and lvim-utils (UI). The split mirrors lvim-pkg
+Requires lvim-ls (engine), lvim-ui (panels), lvim-utils (palette / merge) and
+lvim-picker (location / diagnostics peek). Optional: lvim-pkg (install
+prompt, `:LvimLsp declined`), lvim-hud (progress notifications). The split mirrors lvim-pkg
 (engine, zero UI) vs lvim-installer (the UI config holder): lvim-ls.state.config
 stays pure data, while the popup / menu / info / project UI config lives in
 lvim-lsp.
@@ -444,7 +446,8 @@ Two further override channels:
 12. HEALTH                                                *lvim-lsp-health*
 
 `:checkhealth lvim-lsp` reports the UI layer's prerequisites: Neovim version,
-the lvim-ls engine, lvim-utils, the optional lvim-pkg and mason-registry, the
+the required lvim-ls / lvim-ui / lvim-utils / lvim-picker, the optional
+lvim-pkg, lvim-hud and mason-registry, the
 EFM binary, whether `setup()` has run (languages count), each configured
 server with missing tools, the currently running clients, the active progress
 config, and the lightbulb state (enabled / placement / debounce / kind

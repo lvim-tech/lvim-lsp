@@ -8,8 +8,9 @@ windows and notifications. Tool installation is delegated to
 [`lvim-installer`](https://github.com/lvim-tech/lvim-installer) — no third-party
 config files.
 
-Requires [`lvim-ls`](https://github.com/lvim-tech/lvim-ls) (engine) and
-[`lvim-utils`](https://github.com/lvim-tech/lvim-utils) (UI).
+Requires [`lvim-ls`](https://github.com/lvim-tech/lvim-ls) (engine),
+[`lvim-ui`](https://github.com/lvim-tech/lvim-ui) (panels), [`lvim-utils`](https://github.com/lvim-tech/lvim-utils)
+(palette / merge) and [`lvim-picker`](https://github.com/lvim-tech/lvim-fuzzy-picker) (location / diagnostics peek).
 
 ---
 
@@ -17,8 +18,11 @@ Requires [`lvim-ls`](https://github.com/lvim-tech/lvim-ls) (engine) and
 
 ## Installation
 
-Requires Neovim >= 0.10, [`lvim-ls`](https://github.com/lvim-tech/lvim-ls) (engine) and
-[`lvim-utils`](https://github.com/lvim-tech/lvim-utils) (UI).
+Requires Neovim >= 0.10, [`lvim-ls`](https://github.com/lvim-tech/lvim-ls) (engine),
+[`lvim-ui`](https://github.com/lvim-tech/lvim-ui) (panels), [`lvim-utils`](https://github.com/lvim-tech/lvim-utils)
+(palette / merge) and [`lvim-picker`](https://github.com/lvim-tech/lvim-fuzzy-picker) (location / diagnostics peek).
+Optional: [`lvim-pkg`](https://github.com/lvim-tech/lvim-pkg) (install prompt, `:LvimLsp declined`),
+[`lvim-hud`](https://github.com/lvim-tech/lvim-hud) (progress through its notifications).
 
 ### lvim-installer (recommended)
 
@@ -34,12 +38,17 @@ lvim-installer installs plugins through Neovim's built-in `vim.pack`, so no exte
 
 ```lua
 vim.pack.add({
-    { src = "https://github.com/lvim-tech/lvim-ls" },
     { src = "https://github.com/lvim-tech/lvim-utils" },
+    { src = "https://github.com/lvim-tech/lvim-ui" },
+    { src = "https://github.com/lvim-tech/lvim-fuzzy-nvim" },
+    { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
+    { src = "https://github.com/lvim-tech/lvim-ls" },
     { src = "https://github.com/lvim-tech/lvim-lsp" },
 })
 require("lvim-lsp").setup({})
 ```
+
+lvim-pack installs the required plugins by itself (from `lua/lvim-lsp/pack.lua`); with any other manager list them as above.
 
 ---
 
