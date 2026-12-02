@@ -11,6 +11,7 @@ return {
     },
     optional = {
         "lvim-tech/lvim-hud",
+        "lvim-tech/lvim-lang",
         "lvim-tech/lvim-pkg",
     },
 }

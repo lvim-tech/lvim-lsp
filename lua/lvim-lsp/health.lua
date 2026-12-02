@@ -82,6 +82,9 @@ function M.check()
         local cfg = ls_state.config or {}
         if type(cfg.languages) == "table" and next(cfg.languages) then
             h.ok(("setup() ran — %d languages configured"):format(vim.tbl_count(cfg.languages)))
+        elseif pcall(require, "lvim-lang") then
+            -- lvim-lang registers each language when a file of it is opened, so none this early is the normal state.
+            h.info("no languages registered yet — lvim-lang registers them when a file of the language is opened")
         else
             h.warn("no languages configured — call require('lvim-lsp').setup({ languages = … })")
         end
