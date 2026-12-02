@@ -258,9 +258,6 @@ end
 ---@param on_back?   fun()
 local function open_efm_tool_form(tool_name, module_key, root_dir, on_back)
     local ui_mod = lsp_ui.get()
-    if not ui_mod then
-        return
-    end
 
     -- Lazy load: read default command from the module file, only now.
     local default_cmd = ""
@@ -528,9 +525,6 @@ local FT_OPTIONS = {
 ---@param on_back? fun()
 local function open_ft_form(ft, root_dir, bufnr, on_back)
     local ui_mod = lsp_ui.get()
-    if not ui_mod then
-        return
-    end
 
     local saved = project.load_ft(root_dir, ft)
     local pending = vim.deepcopy(saved)
@@ -669,10 +663,6 @@ end
 ---@return nil
 function M.open(bufnr, tab_selector, initial_row)
     local ui_mod = project_ui()
-    if not ui_mod then
-        notify("lvim-lsp: lvim-utils is required", vim.log.levels.ERROR)
-        return
-    end
 
     bufnr = bufnr or vim.api.nvim_get_current_buf()
     local root_dir = resolve_root(bufnr)

@@ -228,10 +228,6 @@ end
 ---@return nil
 function M.open(server_name, root_dir, bufnr, on_apply_session, on_apply_permanent, on_back)
     local ui_mod = lsp_ui.get()
-    if not ui_mod then
-        notify("lvim-lsp: lvim-utils is required for the settings form", vim.log.levels.ERROR)
-        return
-    end
 
     local sections, merged = schema_mod.resolve(server_name, root_dir, bufnr)
     if not sections or #sections == 0 then

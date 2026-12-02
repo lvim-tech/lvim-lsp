@@ -174,10 +174,7 @@ end
 ---@param lines string[]
 ---@param highlights { line: integer, col_start: integer, col_end: integer, group: string }[]
 local function image_icons(lines, highlights)
-    local ok, iconlib = pcall(require, "lvim-utils.icons")
-    if not (ok and iconlib.ui_text) then
-        return
-    end
+    local iconlib = require("lvim-utils.icons")
     ---@type table<integer, table[]>
     local by_line = {}
     for _, h in ipairs(highlights) do
@@ -715,10 +712,6 @@ function M.show(on_back)
     -- ── Open window via lvim-utils ────────────────────────────────────────────
 
     local info_mod = lsp_ui.get()
-    if not info_mod then
-        notify("lvim-lsp: lvim-utils is required for LvimLspInfo", vim.log.levels.ERROR)
-        return
-    end
 
     -- Strip any embedded newlines that would crash nvim_buf_set_lines.
     for i, line in ipairs(lines) do
@@ -809,9 +802,8 @@ function M.show(on_back)
             -- (M.foldtext: the header in its own colours + a hidden-line count) is the indicator.
             fold_data[buf] = { lines = lines, highlights = highlights, icon = ICONS.fold or "", value = HL.value }
             -- the foldtext runs inside the redraw, where an image must not be created: resolve it now
-            local ok_icons, iconlib = pcall(require, "lvim-utils.icons")
-            if ok_icons and iconlib.ui_text and (ICONS.fold or "") ~= "" then
-                local t, h, img = iconlib.ui_text(ICONS.fold, "LvimLspInfoFold")
+            if (ICONS.fold or "") ~= "" then
+                local t, h, img = require("lvim-utils.icons").ui_text(ICONS.fold, "LvimLspInfoFold")
                 fold_data[buf].icon_img = img and { t, h } or nil
             end
             vim.wo[win].foldmethod = "manual"

@@ -83,45 +83,39 @@ function M.setup(opts)
     lsp_ui.reset()
     ls_globals.load()
 
-    local ok, hl = pcall(require, "lvim-utils.highlight")
-    if ok then
-        -- Ensure lvim-utils UI groups are registered so popups are colored even
-        -- when require("lvim-utils").setup() has not been called directly.
-        local utils_ok, utils_cfg = pcall(require, "lvim-utils.config")
-        if utils_ok then
-            hl.register(utils_cfg.colors)
-        end
+    local hl = require("lvim-utils.highlight")
+    -- Ensure lvim-utils UI groups are registered so popups are colored even
+    -- when require("lvim-utils").setup() has not been called directly.
+    hl.register(require("lvim-utils.config").colors)
 
-        -- Use build_highlights() instead of a pre-computed snapshot so we always
-        -- read the current palette (snapshot may contain nil colors at load time).
-        local build_hl = ui_cfg.build
-        local force = ui_cfg.force or false
-        hl.register(build_hl(), force)
-        -- User-provided overrides from setup({ highlights = { ... } }) always win.
-        if ui_cfg.highlights and not vim.tbl_isempty(ui_cfg.highlights) then
-            hl.register(ui_cfg.highlights, true)
-        end
+    -- Use build_highlights() instead of a pre-computed snapshot so we always
+    -- read the current palette (snapshot may contain nil colors at load time).
+    local build_hl = ui_cfg.build
+    local force = ui_cfg.force or false
+    hl.register(build_hl(), force)
+    -- User-provided overrides from setup({ highlights = { ... } }) always win.
+    if ui_cfg.highlights and not vim.tbl_isempty(ui_cfg.highlights) then
+        hl.register(ui_cfg.highlights, true)
+    end
 
-        -- Install the ColorScheme autocmd so all registered groups survive a
-        -- generic colorscheme change (e.g. :colorscheme foo).
-        hl.setup()
+    -- Install the ColorScheme autocmd so all registered groups survive a
+    -- generic colorscheme change (e.g. :colorscheme foo).
+    hl.setup()
 
-        -- Re-register LvimLsp* groups whenever the palette changes (e.g. after
-        -- lvim-colorscheme syncs).  build_highlights() re-reads c.* so new colors land.
-        -- Subscribed ONCE: a repeated setup() (a re-tune) used to add a second subscriber, and every
-        -- palette change then re-registered the groups once per setup() call.
-        local colors_ok, colors = pcall(require, "lvim-utils.colors")
-        if colors_ok and not palette_subscribed then
-            palette_subscribed = true
-            colors.on_change(function()
-                -- Read the LIVE ui config: a later setup() may have replaced the build/highlights.
-                local cfg = lsp_state.config
-                hl.register(cfg.build(), cfg.force or false)
-                if cfg.highlights and not vim.tbl_isempty(cfg.highlights) then
-                    hl.register(cfg.highlights, true)
-                end
-            end)
-        end
+    -- Re-register LvimLsp* groups whenever the palette changes (e.g. after
+    -- lvim-colorscheme syncs).  build_highlights() re-reads c.* so new colors land.
+    -- Subscribed ONCE: a repeated setup() (a re-tune) used to add a second subscriber, and every
+    -- palette change then re-registered the groups once per setup() call.
+    if not palette_subscribed then
+        palette_subscribed = true
+        require("lvim-utils.colors").on_change(function()
+            -- Read the LIVE ui config: a later setup() may have replaced the build/highlights.
+            local cfg = lsp_state.config
+            hl.register(cfg.build(), cfg.force or false)
+            if cfg.highlights and not vim.tbl_isempty(cfg.highlights) then
+                hl.register(cfg.highlights, true)
+            end
+        end)
     end
 
     features.setup_diagnostics()
@@ -135,9 +129,7 @@ function M.setup(opts)
     -- Self-register the outline's filetype for cursor hiding — a PERSISTENT side panel (hide the cursor ONLY
     -- while it is the current window). `cursor.register` extends the registry at runtime without rebuilding the
     -- autocmds, so installing lvim-lsp needs no entry in the central cursor config, in any load order.
-    pcall(function()
-        require("lvim-utils.cursor").register({ panel_ft = { "lvim-lsp-outline" } })
-    end)
+    require("lvim-utils.cursor").register({ panel_ft = { "lvim-lsp-outline" } })
 
     bootstrap.init()
 end

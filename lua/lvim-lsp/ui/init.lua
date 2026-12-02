@@ -1,5 +1,5 @@
--- lvim-lsp: shared lvim-utils UI instance.
--- Lazily created on first access so that lvim-utils is not required at load time.
+-- lvim-lsp: shared lvim-ui instance.
+-- Lazily created on first access so that lvim-ui is not required at load time.
 --
 ---@module "lvim-lsp.ui"
 
@@ -7,20 +7,15 @@ local lsp_state = require("lvim-lsp.state")
 
 local _instance = nil
 
---- Returns the shared lvim-utils UI instance (created once via .new()).
+--- Returns the shared lvim-ui instance (created once via .new()).
 --- Passes lsp_state.config.popup_global so per-plugin overrides take effect.
---- Returns nil if lvim-utils is not available.
----@return table|nil
+---@return table
 local function get()
     if _instance then
         return _instance
     end
-    local ok, mod = pcall(require, "lvim-ui")
-    if not ok then
-        return nil
-    end
     local cfg = lsp_state.config.popup_global
-    _instance = mod.new(cfg)
+    _instance = require("lvim-ui").new(cfg)
     return _instance
 end
 

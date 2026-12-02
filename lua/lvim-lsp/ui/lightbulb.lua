@@ -99,12 +99,10 @@ local function render(bufnr, row, preferred)
         local chunks = { { " " .. icon .. " ", grp } }
         -- The icon as its lvim-icons IMAGE where UI icons are images ("material"): its own chunk, the image id
         -- in the foreground on the chip's tint; the padding blanks keep the chip's group.
-        local ok, iconlib = pcall(require, "lvim-utils.icons")
-        if ok and iconlib.ui_text then
-            local t, h, img = iconlib.ui_text(icon, grp)
-            if img then
-                chunks = { { " ", grp }, { t, iconlib.on_bg({ image = true, hl = h }, grp) or h }, { " ", grp } }
-            end
+        local iconlib = require("lvim-utils.icons")
+        local t, h, img = iconlib.ui_text(icon, grp)
+        if img then
+            chunks = { { " ", grp }, { t, iconlib.on_bg({ image = true, hl = h }, grp) or h }, { " ", grp } }
         end
         vim.api.nvim_buf_set_extmark(bufnr, ns, row, 0, {
             virt_text = chunks,

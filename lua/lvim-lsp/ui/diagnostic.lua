@@ -109,10 +109,10 @@ end
 ---@param fill string   the severity group the image is filled with
 ---@return table[]
 local function marker_chunks(mk, glyph, text, group, fill)
-    local ok, iconlib = pcall(require, "lvim-utils.icons")
-    if glyph == "" or not (ok and iconlib.ui_text) then
+    if glyph == "" then
         return { { text, group } }
     end
+    local iconlib = require("lvim-utils.icons")
     local t, h, img = iconlib.ui_text(glyph, fill)
     if not img then
         return { { text, group } }
