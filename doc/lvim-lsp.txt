@@ -433,7 +433,7 @@ Document Symbols outline panel ~
 
 Diagnostics peek filter bar ~
   LvimLspPeekFilter{Sev}  LvimLspPeekFilter{Sev}Active
-  LvimLspPeekFilter{Sev}HoverActive  (Sev = Error|Warn|Info|Hint)
+  LvimLspPeekFilter{Sev}HoverActive  (Sev = `Error|Warn|Info|Hint`)
   LvimLspPeekFilterScope  LvimLspPeekFilterScopeActive
   LvimLspPeekFilterScopeHoverActive  LvimLspPeekFilterAllHoverActive
 
