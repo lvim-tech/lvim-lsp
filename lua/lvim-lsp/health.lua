@@ -14,10 +14,10 @@ function M.check()
     h.start("lvim-lsp")
 
     -- ── core ──────────────────────────────────────────────────────────────────
-    if vim.fn.has("nvim-0.12") == 1 then
-        h.ok("Neovim >= 0.12")
+    if vim.fn.has("nvim-0.13") == 1 then
+        h.ok("Neovim >= 0.13")
     else
-        h.error("Neovim >= 0.12 is required")
+        h.error("Neovim >= 0.13 is required")
     end
 
     -- ── required dependencies ─────────────────────────────────────────────────
